@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Grogram</title>
+<link rel="icon" href="https://hackfollow111.pythonanywhere.com/static/logo.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════
+   CSS VARIABLES
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:#07080f; --s1:#0d0f1c; --s2:#12141f; --s3:#181a28;
+  --tx:#e8eaf6; --td:#50546e; --tm:#8b90aa;
+  --a1:#7c6dfa; --a2:#fa6d9a; --a3:#6dfacc; --a4:#fac56d;
+  --br:rgba(124,109,250,.13); --br2:rgba(124,109,250,.28);
+  --glow:0 0 40px rgba(124,109,250,.18);
+  --card:rgba(13,15,28,.97); --bar:rgba(7,8,15,.94);
+  --inp:rgba(255,255,255,.05); --inp-bd:rgba(124,109,250,.22);
+  --shadow:rgba(0,0,0,.65); --tl:.22s;
+}
+:root.light {
+  --bg:#f0f1fa; --s1:#e6e8f5; --s2:#dcdff0; --s3:#d2d5eb;
+  --tx:#0d0f20; --td:#6b6f8f; --tm:#9094b0;
+  --br:rgba(124,109,250,.14); --br2:rgba(124,109,250,.3);
+  --glow:0 0 30px rgba(124,109,250,.1);
+  --card:rgba(230,232,245,.98); --bar:rgba(240,241,250,.96);
+  --inp:rgba(124,109,250,.07); --inp-bd:rgba(124,109,250,.25);
+  --shadow:rgba(60,60,120,.15);
+}
+
+/* ═══════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Syne',sans-serif;background:var(--bg);color:var(--tx)}
+button{cursor:pointer;border:none;outline:none;background:none;font-family:inherit}
+input,textarea{font-family:inherit;border:none;outline:none;background:none;color:var(--tx)}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--br2);border-radius:4px}
+
+/* ═══════════════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════════════ */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes cu{0%{transform:scaleY(1)}50%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes gi-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dp{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+@keyframes gp{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px) translateX(-50%)}to{opacity:1;transform:translateY(0) translateX(-50%)}}
+@keyframes popIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(124,109,250,.4)}50%{box-shadow:0 0 0 8px rgba(124,109,250,0)}}
+
+/* ═══════════════════════════════════════════════════
+   CANVAS PARTICLES
+═══════════════════════════════════════════════════ */
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+
+/* ═══════════════════════════════════════════════════
+   MAINTENANCE SCREEN
+═══════════════════════════════════════════════════ */
+#maint{
+  position:fixed;inset:0;z-index:900;background:var(--bg);
+  display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;text-align:center;padding:32px;
+}
+#maint.on{display:flex}
+.maint-logo{width:72px;height:72px;border-radius:20px;object-fit:cover;animation:float 3s ease-in-out infinite;box-shadow:var(--glow)}
+.maint-t{font-family:'Unbounded',sans-serif;font-size:1.4rem;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.maint-m{font-size:.78rem;font-family:'DM Mono',monospace;color:var(--td);line-height:1.9;max-width:320px}
+.maint-dots{display:flex;gap:8px;margin-top:8px}
+.maint-dot{width:8px;height:8px;border-radius:50%;animation:dp 1.4s ease-in-out infinite}
+.maint-dot:nth-child(1){background:var(--a1)}
+.maint-dot:nth-child(2){background:var(--a2);animation-delay:.2s}
+.maint-dot:nth-child(3){background:var(--a3);animation-delay:.4s}
+
+/* ═══════════════════════════════════════════════════
+   AUTH SCREEN
+═══════════════════════════════════════════════════ */
+#auth{
+  position:fixed;inset:0;z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;
+  transition:opacity .35s;
+}
+#auth.on{opacity:1;pointer-events:all}
+.acard{
+  background:var(--card);border:1px solid var(--br2);
+  border-radius:24px;padding:36px 30px;width:min(420px,100%);
+  box-shadow:0 40px 100px var(--shadow),var(--glow);
+  position:relative;overflow:hidden;animation:popIn .4s ease;
+}
+.acard::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--a1),var(--a2),transparent);
+}
+.abrand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.abrand-logo{width:38px;height:38px;border-radius:11px;object-fit:cover;flex-shrink:0;box-shadow:0 4px 16px rgba(124,109,250,.35)}
+.abrand-n{
+  font-family:'Unbounded',sans-serif;font-size:1.4rem;font-weight:900;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.asub{font-size:.62rem;font-family:'DM Mono',monospace;color:var(--td);margin-bottom:22px;letter-spacing:.04em}
+.atabs{display:flex;gap:3px;background:rgba(255,255,255,.04);border-radius:12px;padding:3px;margin-bottom:18px}
+.atab{flex:1;padding:9px;border:none;background:none;color:var(--td);font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;border-radius:9px;cursor:pointer;transition:all var(--tl)}
+.atab.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 4px 16px rgba(124,109,250,.3)}
+.inp{
+  width:100%;padding:12px 14px;border-radius:12px;
+  background:var(--inp);border:1.5px solid var(--inp-bd);
+  color:var(--tx);font-size:.88rem;margin-bottom:10px;
+  transition:all var(--tl);
+}
+.inp:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,109,250,.15);background:rgba(124,109,250,.08)}
+.inp::placeholder{color:var(--td)}
+.btn{
+  width:100%;padding:13px;border-radius:12px;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  color:#fff;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;border:none;margin-top:4px;
+  transition:all var(--tl);box-shadow:0 4px 20px rgba(124,109,250,.3);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(124,109,250,.4)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.sm{width:auto;padding:8px 16px;font-size:.78rem;margin-top:0}
+.btn.gray{background:rgba(255,255,255,.08);box-shadow:none;color:var(--tx)}
+.btn.gray:hover{background:rgba(255,255,255,.13)}
+.btn.danger{background:linear-gradient(135deg,#e03535,#c42020)}
+.btn.g2{background:linear-gradient(135deg,var(--a3),#3de8b0)}
+.errt{font-size:.73rem;color:var(--a2);font-family:'DM Mono',monospace;min-height:18px;margin-top:4px}
+.okt{font-size:.73rem;color:var(--a3);font-family:'DM Mono',monospace;min-height:18px;margin-top:4px}
+
+/* ── VERIFY CARD ── */
+#verify-card{
+  background:var(--card);border:1px solid var(--br2);
+  border-radius:24px;padding:36px 30px;width:min(420px,100%);
+  box-shadow:0 40px 100px var(--shadow),var(--glow);
+  display:none;position:relative;overflow:hidden;animation:popIn .4s ease;
+}
+#verify-card::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--a2),var(--a1),transparent);
+}
+.v-icon{font-size:2.4rem;text-align:center;margin-bottom:10px;animation:float 3s ease-in-out infinite}
+.v-ttl{
+  font-family:'Unbounded',sans-serif;font-size:1.15rem;font-weight:900;text-align:center;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:6px;
+}
+.v-email{text-align:center;font-size:.72rem;font-family:'DM Mono',monospace;color:var(--a1);margin-bottom:4px}
+.v-hint{text-align:center;font-size:.7rem;color:var(--td);font-family:'DM Mono',monospace;margin-bottom:20px;line-height:1.7}
+.digits{display:flex;gap:10px;justify-content:center;margin-bottom:16px}
+.dbox{
+  width:52px;height:60px;border-radius:13px;
+  background:var(--inp);border:1.5px solid var(--inp-bd);
+  font-size:1.6rem;font-weight:700;text-align:center;
+  color:var(--tx);font-family:'DM Mono',monospace;
+  outline:none;transition:all .2s;caret-color:var(--a1);
+}
+.dbox:focus{border-color:var(--a1);box-shadow:0 0 0 4px rgba(124,109,250,.18);background:rgba(124,109,250,.08)}
+.dbox.ok{border-color:var(--a3);box-shadow:0 0 0 3px rgba(109,250,204,.2);color:var(--a3)}
+.dbox.err{border-color:var(--a2);animation:shake .38s ease}
+.v-timer{text-align:center;font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--a2);margin-bottom:14px;font-weight:500}
+.v-resend{
+  display:block;text-align:center;font-size:.72rem;
+  font-family:'DM Mono',monospace;color:var(--a1);
+  cursor:pointer;margin-top:12px;text-decoration:underline;
+  transition:opacity var(--tl);
+}
+.v-resend.disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+
+/* ═══════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════ */
+#app{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transition:opacity .35s;
+}
+#app.on{opacity:1;pointer-events:all}
+
+/* ── TOPBAR ── */
+.topbar{
+  display:flex;align-items:center;gap:8px;
+  padding:0 14px;height:54px;flex-shrink:0;
+  background:var(--bar);border-bottom:1px solid var(--br);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  position:relative;z-index:20;
+}
+.tb-ham{
+  padding:8px;border-radius:9px;color:var(--tm);font-size:1.1rem;
+  transition:all var(--tl);display:none;
+}
+.tb-ham:hover{background:var(--inp);color:var(--tx)}
+.tb-logo{display:flex;align-items:center;gap:7px;font-family:'Unbounded',sans-serif;font-size:.85rem;font-weight:900;flex-shrink:0;
+  background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tb-spacer{flex:1}
+.tb-btn{
+  width:36px;height:36px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;color:var(--tm);font-size:1.05rem;
+  transition:all var(--tl);flex-shrink:0;
+}
+.tb-btn:hover{background:var(--inp);color:var(--tx)}
+.tb-user{
+  display:flex;align-items:center;gap:8px;padding:5px 10px;
+  border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:700;
+  transition:all var(--tl);max-width:130px;overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;flex-shrink:0;
+}
+.tb-user:hover{background:var(--inp)}
+.tb-user.adm{color:var(--a4)}
+.theme-sw{
+  width:38px;height:22px;border-radius:11px;background:var(--inp);
+  border:1.5px solid var(--inp-bd);cursor:pointer;
+  position:relative;transition:all var(--tl);flex-shrink:0;
+}
+.theme-sw::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--a1);transition:all var(--tl);
+}
+:root.light .theme-sw::after{transform:translateX(16px);background:var(--a4)}
+.tb-out{
+  padding:6px 13px;border-radius:9px;font-size:.75rem;font-weight:700;
+  color:var(--td);border:1px solid var(--br);transition:all var(--tl);flex-shrink:0;
+}
+.tb-out:hover{color:var(--a2);border-color:var(--a2)}
+
+/* ── BODY ── */
+.body{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* ── SIDEBAR ── */
+.sb{
+  width:230px;flex-shrink:0;background:var(--bar);
+  border-right:1px solid var(--br);display:flex;flex-direction:column;
+  overflow:hidden;transition:transform var(--tl);z-index:15;
+}
+.sb-brand{
+  display:flex;align-items:center;gap:9px;padding:16px 16px 12px;
+  font-family:'Unbounded',sans-serif;font-size:.82rem;font-weight:900;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  border-bottom:1px solid var(--br);flex-shrink:0;
+}
+.sb-brand img{width:28px;height:28px;border-radius:8px;object-fit:cover;flex-shrink:0;box-shadow:0 3px 10px rgba(124,109,250,.3)}
+.sb-profile{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border-bottom:1px solid var(--br);flex-shrink:0;cursor:pointer;
+  transition:background var(--tl);
+}
+.sb-profile:hover{background:var(--inp)}
+.sb-un{font-size:.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-hnd{font-size:.62rem;color:var(--td);font-family:'DM Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-spacer{flex:1}
+.sb-adm{
+  margin:8px 10px 0;padding:10px 14px;border-radius:11px;
+  font-size:.78rem;font-weight:700;color:var(--a4);
+  border:1px solid rgba(250,197,109,.2);transition:all var(--tl);text-align:left;
+}
+.sb-adm:hover{background:rgba(250,197,109,.1)}
+.sb-logout{
+  margin:8px 10px 14px;padding:10px 14px;border-radius:11px;
+  font-size:.78rem;font-weight:700;color:var(--td);
+  border:1px solid var(--br);transition:all var(--tl);text-align:left;
+}
+.sb-logout:hover{color:var(--a2);border-color:rgba(250,109,154,.3)}
+.hidden{display:none!important}
+
+/* ── MAIN COLUMN ── */
+.col{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+
+/* ── HOME ── */
+#home{flex:1;overflow-y:auto;padding:20px;animation:fadeIn .3s ease}
+.hero{
+  text-align:center;padding:40px 20px;
+  background:linear-gradient(135deg,rgba(124,109,250,.06),rgba(250,109,154,.04));
+  border-radius:20px;border:1px solid var(--br);margin-bottom:20px;
+}
+.hero-logo{width:64px;height:64px;border-radius:18px;object-fit:cover;margin-bottom:14px;animation:float 3s ease-in-out infinite;box-shadow:var(--glow)}
+.hero-t{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;margin-bottom:6px;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-s{font-size:.75rem;color:var(--td);font-family:'DM Mono',monospace;line-height:1.7}
+.hero-btn{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:10px 20px;border-radius:11px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;border:none;box-shadow:0 4px 16px rgba(124,109,250,.3);transition:all var(--tl)}
+.hero-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(124,109,250,.4)}
+.hsec{margin-bottom:16px}
+.hsec-t{font-size:.7rem;font-weight:700;color:var(--td);letter-spacing:.1em;text-transform:uppercase;font-family:'DM Mono',monospace;padding:0 2px;margin-bottom:8px}
+
+/* GROUP CARDS */
+.gi{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-radius:13px;border:1px solid var(--br);
+  background:var(--s1);cursor:pointer;margin-bottom:7px;
+  transition:all var(--tl);animation:gi-in .25s ease;
+}
+.gi:hover{background:var(--s2);border-color:var(--br2);transform:translateX(3px)}
+.gi-ic{
+  width:40px;height:40px;border-radius:11px;display:flex;align-items:center;
+  justify-content:center;font-size:1.1rem;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(124,109,250,.15),rgba(250,109,154,.1));
+  border:1px solid var(--br);
+}
+.gi-nm{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi-meta{font-size:.63rem;color:var(--td);font-family:'DM Mono',monospace;margin-top:2px}
+.gi-badge{
+  margin-left:auto;padding:3px 8px;border-radius:7px;font-size:.6rem;
+  font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0;
+}
+.gi-badge.prv{background:rgba(250,197,109,.12);color:var(--a4)}
+.gi-badge.pub{background:rgba(109,250,204,.1);color:var(--a3)}
+
+/* DM CARDS */
+.dmc{
+  display:flex;align-items:center;gap:11px;padding:10px 14px;
+  border-radius:13px;border:1px solid var(--br);
+  background:var(--s1);cursor:pointer;margin-bottom:7px;
+  transition:all var(--tl);animation:gi-in .25s ease;
+}
+.dmc:hover{background:var(--s2);border-color:var(--br2);transform:translateX(3px)}
+.dmc-info{flex:1;min-width:0}
+.dmc-nm{font-size:.83rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmc-hnd{font-size:.62rem;color:var(--a1);font-family:'DM Mono',monospace}
+.dmc-prev{font-size:.68rem;color:var(--td);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dmc-time{font-size:.6rem;color:var(--td);font-family:'DM Mono',monospace;flex-shrink:0;align-self:flex-start;margin-top:2px}
+
+/* ── CHAT VIEW ── */
+#chat{flex:1;overflow:hidden;display:none;flex-direction:column}
+
+/* CHAT HEADER */
+.chdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--br);
+  flex-shrink:0;gap:10px;
+}
+.chdr-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.bk{
+  width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;color:var(--tm);font-size:1rem;flex-shrink:0;
+  transition:all var(--tl);
+}
+.bk:hover{background:var(--inp);color:var(--tx)}
+.c-nm{font-size:.9rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-st{font-size:.63rem;color:var(--td);font-family:'DM Mono',monospace;margin-top:1px}
+
+/* DROPDOWN */
+.dot-w{position:relative;flex-shrink:0}
+.dot-b{
+  width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;color:var(--tm);font-size:1.3rem;line-height:1;
+  transition:all var(--tl);
+}
+.dot-b:hover{background:var(--inp);color:var(--tx)}
+.drop{
+  position:absolute;top:calc(100% + 6px);right:0;min-width:190px;
+  background:var(--card);border:1px solid var(--br2);border-radius:13px;
+  padding:6px;box-shadow:0 12px 40px var(--shadow);z-index:999;
+  display:none;animation:popIn .18s ease;
+}
+.drop.on{display:block}
+.ddi{
+  padding:9px 12px;border-radius:9px;font-size:.8rem;font-weight:600;
+  cursor:pointer;transition:background var(--tl);display:flex;align-items:center;gap:8px;
+}
+.ddi:hover{background:var(--inp)}
+.ddi.red{color:var(--a2)}
+.ddi.red:hover{background:rgba(250,109,154,.1)}
+
+/* MESSAGES AREA */
+.msgs-wrap{flex:1;overflow:hidden;position:relative}
+.msgs{height:100%;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.msg{
+  display:flex;gap:8px;align-items:flex-start;
+  padding:7px 10px;border-radius:11px;max-width:82%;
+  animation:gp .2s ease;word-break:break-word;
+}
+.msg.sys{
+  align-self:center;max-width:90%;padding:5px 14px;
+  background:rgba(124,109,250,.08);border-radius:20px;
+  font-size:.67rem;color:var(--td);font-family:'DM Mono',monospace;
+  text-align:center;border:1px solid var(--br);
+}
+.msg.them{align-self:flex-start;background:var(--s2);border:1px solid var(--br)}
+.msg.me{align-self:flex-end;flex-direction:row-reverse;background:linear-gradient(135deg,rgba(124,109,250,.18),rgba(250,109,154,.1));border:1px solid rgba(124,109,250,.2)}
+.msg-av{flex-shrink:0;margin-top:2px}
+.msg-body{min-width:0}
+.msg-nm{font-size:.64rem;font-weight:700;color:var(--a1);margin-bottom:3px;font-family:'DM Mono',monospace}
+.msg.me .msg-nm{color:var(--a2);text-align:right}
+.msg-txt{font-size:.84rem;line-height:1.55}
+.msg-t{font-size:.58rem;color:var(--td);margin-top:3px;font-family:'DM Mono',monospace}
+.msg.me .msg-t{text-align:right}
+
+/* LOCKED / JOIN BAR */
+.locked-wrap{
+  flex:1;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:24px;text-align:center;
+}
+.locked-ic{font-size:2rem}
+.locked-t{font-size:.9rem;font-weight:700}
+.locked-s{font-size:.72rem;color:var(--td);font-family:'DM Mono',monospace;line-height:1.7}
+.jbar{display:none;align-items:center;gap:10px;padding:10px 14px;background:rgba(124,109,250,.06);border-top:1px solid var(--br)}
+.jbar-inp{flex:1;padding:9px 12px;border-radius:10px;background:var(--inp);border:1.5px solid var(--inp-bd);color:var(--tx);font-size:.83rem}
+.jbar-inp:focus{border-color:var(--a1)}
+.jbar-btn{padding:9px 18px;border-radius:10px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:.82rem;font-weight:700;border:none;cursor:pointer;flex-shrink:0}
+
+/* MESSAGE INPUT */
+.mia{padding:10px 14px;background:var(--bar);border-top:1px solid var(--br);flex-shrink:0}
+.mrow{display:flex;gap:10px;align-items:flex-end}
+.mrow textarea{
+  flex:1;padding:10px 13px;border-radius:12px;
+  background:var(--inp);border:1.5px solid var(--inp-bd);
+  color:var(--tx);font-size:.85rem;resize:none;
+  max-height:100px;line-height:1.5;transition:border var(--tl);
+}
+.mrow textarea:focus{border-color:var(--a1)}
+.sbtn{
+  width:40px;height:40px;border-radius:11px;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  color:#fff;font-size:1.1rem;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;border:none;flex-shrink:0;
+  transition:all var(--tl);box-shadow:0 3px 12px rgba(124,109,250,.3);
+}
+.sbtn:hover{transform:scale(1.07)}
+.sbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ── DM VIEW ── */
+#dm-view{flex:1;overflow:hidden;display:none;flex-direction:column}
+
+/* ── SETTINGS VIEWS ── */
+#grp-set,#acc-set{flex:1;overflow:hidden;display:none;flex-direction:column}
+.gs-hdr{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--bar);border-bottom:1px solid var(--br);flex-shrink:0;
+}
+.gs-ttl{font-size:.95rem;font-weight:800}
+.gs-body{flex:1;overflow-y:auto;padding:16px}
+.gs-card{
+  background:var(--s1);border:1px solid var(--br);border-radius:16px;
+  padding:18px 16px;margin-bottom:14px;
+}
+.gs-ct{font-size:.72rem;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.08em;font-family:'DM Mono',monospace;margin-bottom:10px}
+
+/* ── ADMIN VIEW ── */
+#admin{flex:1;overflow:hidden;display:none;flex-direction:column}
+.adm-body{flex:1;overflow-y:auto;padding:16px}
+.adm-hdr{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bar);border-bottom:1px solid var(--br);flex-shrink:0}
+.adm-stat{
+  display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;
+}
+.adm-s{
+  flex:1;min-width:100px;padding:16px;border-radius:13px;
+  background:var(--s1);border:1px solid var(--br);text-align:center;
+}
+.adm-sn{font-size:1.6rem;font-weight:900;font-family:'Unbounded',sans-serif;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.adm-sl{font-size:.65rem;color:var(--td);font-family:'DM Mono',monospace;margin-top:4px}
+.adm-sec{margin-bottom:16px}
+.adm-sec-t{font-size:.7rem;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.08em;font-family:'DM Mono',monospace;margin-bottom:8px}
+.adm-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:11px;background:var(--s1);border:1px solid var(--br);margin-bottom:6px;
+}
+.adm-item-info{flex:1;min-width:0}
+.adm-item-nm{font-size:.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-item-sub{font-size:.63rem;color:var(--td);font-family:'DM Mono',monospace}
+.adm-del{
+  padding:5px 10px;border-radius:7px;font-size:.7rem;font-weight:700;
+  color:var(--a2);border:1px solid rgba(250,109,154,.25);
+  cursor:pointer;transition:all var(--tl);flex-shrink:0;background:none;
+}
+.adm-del:hover{background:rgba(250,109,154,.1)}
+.maint-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.maint-lbl{flex:1;font-size:.82rem;font-weight:700}
+.maint-tog{
+  width:46px;height:26px;border-radius:13px;
+  background:var(--inp);border:1.5px solid var(--inp-bd);
+  cursor:pointer;position:relative;transition:all var(--tl);flex-shrink:0;
+}
+.maint-tog::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--td);transition:all var(--tl);
+}
+.maint-tog.on{background:rgba(250,109,154,.2);border-color:var(--a2)}
+.maint-tog.on::after{transform:translateX(20px);background:var(--a2)}
+
+/* ── MODALS ── */
+.ov{
+  position:fixed;inset:0;z-index:200;background:rgba(7,8,15,.78);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.ov.on{opacity:1;pointer-events:all}
+.mbox{
+  background:var(--card);border:1px solid var(--br2);border-radius:22px;
+  padding:28px;width:min(400px,100%);box-shadow:0 40px 80px var(--shadow);
+  animation:popIn .25s ease;position:relative;overflow:hidden;
+}
+.mbox::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--a1),var(--a2),transparent);
+}
+.mttl{font-size:1rem;font-weight:800;margin-bottom:14px}
+.mbtns{display:flex;gap:10px;margin-top:16px}
+.bcnl{
+  flex:1;padding:11px;border-radius:11px;font-size:.83rem;font-weight:700;
+  color:var(--td);border:1px solid var(--br);cursor:pointer;
+  transition:all var(--tl);background:none;font-family:'Syne',sans-serif;
+}
+.bcnl:hover{background:var(--inp);color:var(--tx)}
+.trow{display:flex;gap:8px;margin-bottom:10px}
+.tbtn{
+  flex:1;padding:10px;border-radius:10px;font-size:.78rem;font-weight:700;
+  border:1.5px solid var(--br);color:var(--td);cursor:pointer;
+  transition:all var(--tl);background:none;font-family:'Syne',sans-serif;
+}
+.tbtn.on{border-color:var(--a1);color:var(--a1);background:rgba(124,109,250,.08)}
+
+/* ── SEARCH OVERLAY ── */
+#search-ov{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(7,8,15,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:20px;overflow-y:auto;display:none;
+}
+#search-ov.on{display:block;animation:fadeIn .2s ease}
+.srch-wrap{max-width:500px;margin:0 auto;padding-top:10px}
+.srch-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.srch-top .inp{margin-bottom:0;flex:1}
+.srch-close{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--inp);color:var(--td);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:all var(--tl);
+}
+.srch-close:hover{color:var(--tx);background:var(--s2)}
+.srch-sec{font-size:.68rem;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.09em;font-family:'DM Mono',monospace;margin:12px 0 7px}
+.srch-item{
+  display:flex;align-items:center;gap:11px;padding:10px 13px;
+  border-radius:12px;background:var(--s1);border:1px solid var(--br);
+  cursor:pointer;margin-bottom:7px;transition:all var(--tl);
+}
+.srch-item:hover{background:var(--s2);border-color:var(--br2)}
+.srch-item-info{flex:1;min-width:0}
+.srch-item-nm{font-size:.83rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch-item-sub{font-size:.64rem;color:var(--td);font-family:'DM Mono',monospace}
+.srch-empty{text-align:center;padding:40px;color:var(--td);font-family:'DM Mono',monospace;font-size:.78rem}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%);
+  padding:11px 22px;border-radius:12px;z-index:9999;
+  font-size:.8rem;font-weight:700;white-space:nowrap;
+  animation:slideUp .3s ease;pointer-events:none;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.success{background:rgba(109,250,204,.15);border:1px solid rgba(109,250,204,.3);color:var(--a3)}
+.toast.error{background:rgba(250,109,154,.15);border:1px solid rgba(250,109,154,.3);color:var(--a2)}
+.toast.info{background:rgba(124,109,250,.15);border:1px solid rgba(124,109,250,.3);color:var(--a1)}
+
+/* ── SCROLL BTN ── */
+.scr-btn{
+  position:absolute;bottom:80px;right:16px;
+  width:36px;height:36px;border-radius:50%;
+  background:var(--a1);color:#fff;font-size:.9rem;
+  display:none;align-items:center;justify-content:center;
+  cursor:pointer;border:none;box-shadow:0 4px 16px rgba(124,109,250,.4);
+  z-index:5;transition:all var(--tl);
+}
+.scr-btn:hover{transform:scale(1.1)}
+
+/* ── MOBILE ── */
+@media (max-width:680px) {
+  .tb-ham{display:flex}
+  .tb-out{display:none}
+  .sb{
+    position:absolute;left:0;top:0;bottom:0;
+    transform:translateX(-100%);z-index:30;
+    box-shadow:4px 0 40px var(--shadow);
+  }
+  .sb.open{transform:translateX(0)}
+  .sb-overlay{
+    position:absolute;inset:0;z-index:29;
+    background:rgba(7,8,15,.6);display:none;
+  }
+  .sb-overlay.on{display:block}
+}
+@media (max-width:440px) {
+  .acard,#verify-card{padding:26px 18px}
+  .digits{gap:6px}
+  .dbox{width:44px;height:54px;font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<!-- MAINTENANCE -->
+<div id="maint">
+  <img class="maint-logo" src="https://hackfollow111.pythonanywhere.com/static/logo.png" onerror="this.style.display='none'" alt="G"/>
+  <div class="maint-t">Texnik ishlar</div>
+  <div class="maint-m" id="maint-msg">Tez orada qaytamiz...</div>
+  <div class="maint-dots">
+    <div class="maint-dot"></div>
+    <div class="maint-dot"></div>
+    <div class="maint-dot"></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="auth">
+  <!-- LOGIN / REGISTER CARD -->
+  <div class="acard" id="auth-card">
+    <div class="abrand">
+      <img class="abrand-logo" src="https://hackfollow111.pythonanywhere.com/static/logo.png" onerror="this.style.display='none'" alt="G"/>
+      <span class="abrand-n">Grogram</span>
+    </div>
+    <div class="asub">Real-time guruh chatlar platformasi</div>
+    <div class="atabs">
+      <button class="atab on" id="tab-li" onclick="switchTab('login')">Kirish</button>
+      <button class="atab" id="tab-re" onclick="switchTab('reg')">Ro'yxat</button>
+    </div>
+    <input class="inp" id="a-u" type="text" placeholder="Foydalanuvchi nomi" maxlength="20" autocomplete="username" spellcheck="false"/>
+    <input class="inp" id="a-email" type="email" placeholder="📧 Gmail manzilingiz" maxlength="100" autocomplete="email" style="display:none"/>
+    <input class="inp" id="a-p" type="password" placeholder="Parol" maxlength="40" autocomplete="current-password"/>
+    <button class="btn" id="a-btn" onclick="doAuth()">Kirish →</button>
+    <div class="errt" id="a-err"></div>
+  </div>
+
+  <!-- VERIFY CARD -->
+  <div id="verify-card">
+    <div class="v-icon">📧</div>
+    <div class="v-ttl">Emailni tasdiqlang</div>
+    <div class="v-email" id="v-email-masked">***@***.com</div>
+    <div class="v-hint">Gmail inbox yoki Spam papkasini tekshiring<br>va 5 xonali kodni kiriting</div>
+    <div class="digits">
+      <input class="dbox" id="d0" type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="one-time-code"/>
+      <input class="dbox" id="d1" type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]*"/>
+      <input class="dbox" id="d2" type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]*"/>
+      <input class="dbox" id="d3" type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]*"/>
+      <input class="dbox" id="d4" type="tel" inputmode="numeric" maxlength="1" pattern="[0-9]*"/>
+    </div>
+    <div class="v-timer" id="v-timer">04:59</div>
+    <button class="btn" onclick="verifyCode()" id="v-btn">Tasdiqlash →</button>
+    <div class="errt" id="v-err"></div>
+    <div class="okt" id="v-ok"></div>
+    <span class="v-resend disabled" id="v-resend" onclick="resendCode()">↺ Kodni qayta yuborish</span>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="tb-ham" onclick="toggleSB()">☰</button>
+    <span class="tb-logo">
+      <img src="https://hackfollow111.pythonanywhere.com/static/logo.png" style="width:22px;height:22px;border-radius:6px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'" alt=""/>
+      Grogram
+    </span>
+    <div class="tb-spacer"></div>
+    <button class="tb-btn" onclick="openSearch()" title="Qidirish">🔍</button>
+    <span class="tb-user" id="tb-u" onclick="openAccSet()">—</span>
+    <div class="theme-sw" id="tsw" onclick="toggleTheme()" title="Mavzu"></div>
+    <button class="tb-out" onclick="doLogout()">Chiqish</button>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+    <!-- SIDEBAR OVERLAY (mobile) -->
+    <div class="sb-overlay" id="sb-ov" onclick="toggleSB()"></div>
+
+    <!-- SIDEBAR -->
+    <div class="sb" id="sb">
+      <div class="sb-brand">
+        <img src="https://hackfollow111.pythonanywhere.com/static/logo.png" onerror="this.style.display='none'" alt="G"/>
+        Grogram
+      </div>
+      <div class="sb-profile" onclick="openAccSet();closeSBMobile()">
+        <div id="sb-ava"></div>
+        <div style="min-width:0;flex:1">
+          <div class="sb-un" id="sb-un">—</div>
+          <div class="sb-hnd" id="sb-hnd"></div>
+        </div>
+      </div>
+      <div class="sb-spacer"></div>
+      <button class="sb-adm hidden" id="sb-adm" onclick="showAdminPanel();closeSBMobile()">⚙ Admin panel</button>
+      <button class="sb-logout" onclick="doLogout()">🚪 Chiqish</button>
+    </div>
+
+    <!-- MAIN COLUMN -->
+    <div class="col">
+
+      <!-- HOME -->
+      <div id="home">
+        <div class="hero" id="hero">
+          <img class="hero-logo" src="https://hackfollow111.pythonanywhere.com/static/logo.png" onerror="this.style.display='none'" alt="G"/>
+          <div class="hero-t">Grogram ga xush kelibsiz!</div>
+          <div class="hero-s">Guruhga qo'shiling yoki yangi guruh yarating.<br>Shaxsiy xabarlar ham yubora olasiz.</div>
+          <button class="hero-btn" onclick="openCreate()">+ Yangi guruh yaratish</button>
+        </div>
+        <div class="hsec hidden" id="sec-dm">
+          <div class="hsec-t">💬 Shaxsiy xabarlar</div>
+          <div id="lst-dm"></div>
+        </div>
+        <div class="hsec hidden" id="sec-my">
+          <div class="hsec-t">🏠 Mening guruhlarim</div>
+          <div id="lst-my"></div>
+        </div>
+        <div class="hsec hidden" id="sec-all">
+          <div class="hsec-t">🌐 Barcha guruhlar</div>
+          <div id="lst-all"></div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div id="chat">
+        <div class="chdr">
+          <div class="chdr-l">
+            <button class="bk" onclick="goBack()">⬅</button>
+            <div style="min-width:0">
+              <div class="c-nm" id="c-nm">—</div>
+              <div class="c-st" id="c-st">—</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="tb-btn" onclick="openGS()" id="gs-btn" title="Sozlamalar">⚙</button>
+            <div class="dot-w">
+              <button class="dot-b" onclick="toggleDrop(event)" id="drop-btn">⋮</button>
+              <div class="drop" id="drop">
+                <div class="ddi" id="d-leave" onclick="doLeave()">🚪 Guruhni tark etish</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="msgs-wrap" style="position:relative">
+          <div class="locked-wrap" id="locked">
+            <div class="locked-ic">🔒</div>
+            <div class="locked-t">Bu guruh maxfiy</div>
+            <div class="locked-s">Xabarlarni ko'rish uchun guruhga qo'shiling</div>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <button class="scr-btn" id="scr-btn" onclick="scrollBot(true)">↓</button>
+        </div>
+        <div class="jbar" id="jbar">
+          <input class="jbar-inp" id="j-pw" type="password" placeholder="Parolni kiriting..." maxlength="40"/>
+          <button class="jbar-btn" onclick="doUnlock()">Kirish</button>
+        </div>
+        <div class="mia" id="mia" style="display:none">
+          <div class="mrow">
+            <textarea id="mi" placeholder="Xabar yozing..." rows="1" onkeydown="onMiKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="sbtn" onclick="sendMsg()">➤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DM VIEW -->
+      <div id="dm-view">
+        <div class="chdr">
+          <div class="chdr-l">
+            <button class="bk" onclick="closeDM()">⬅</button>
+            <div id="dm-ava" style="flex-shrink:0"></div>
+            <div style="min-width:0">
+              <div class="c-nm" id="dm-nm">—</div>
+              <div class="c-st" id="dm-st">—</div>
+            </div>
+          </div>
+          <div class="dot-w">
+            <button class="dot-b" onclick="toggleDMDrop(event)">⋮</button>
+            <div class="drop" id="dm-drop">
+              <div class="ddi" onclick="deleteDMConv()">🗑 Chatni o'chirish</div>
+              <div class="ddi red" onclick="blockUser()">🚫 Bloklash</div>
+            </div>
+          </div>
+        </div>
+        <div class="msgs-wrap">
+          <div class="msgs" id="dm-msgs"></div>
+        </div>
+        <div id="dm-blocked" style="display:none;text-align:center;padding:18px;font-size:.78rem;color:var(--td);font-family:'DM Mono',monospace;border-top:1px solid var(--br)">
+          🚫 Muloqot bloklangan
+        </div>
+        <div class="mia" id="dm-mia">
+          <div class="mrow">
+            <textarea id="dm-mi" placeholder="Xabar yozing..." rows="1" onkeydown="onDMMiKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="sbtn" id="dm-btn" onclick="sendDM()">➤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP SETTINGS -->
+      <div id="grp-set">
+        <div class="gs-hdr">
+          <button class="bk" onclick="closeGS()">⬅ Orqaga</button>
+          <span class="gs-ttl" id="gs-ttl">Guruh Sozlamalari</span>
+        </div>
+        <div class="gs-body">
+          <!-- Rename -->
+          <div class="gs-card">
+            <div class="gs-ct">Guruh nomini o'zgartirish</div>
+            <input class="inp" id="gs-nm" placeholder="Yangi nom" maxlength="40"/>
+            <button class="btn sm" onclick="saveGName()" style="margin-top:4px">Saqlash</button>
+            <div class="errt" id="gs-nm-e"></div>
+            <div class="okt"  id="gs-nm-ok"></div>
+          </div>
+          <!-- Password (private only) -->
+          <div class="gs-card" id="gs-pw-card" style="display:none">
+            <div class="gs-ct">Guruh parolini o'zgartirish</div>
+            <input class="inp" id="gs-opw" type="password" placeholder="Eski parol" maxlength="40"/>
+            <input class="inp" id="gs-npw" type="password" placeholder="Yangi parol (min 4)" maxlength="40"/>
+            <button class="btn sm" onclick="saveGPw()" style="margin-top:4px">Saqlash</button>
+            <div class="errt" id="gs-pw-e"></div>
+            <div class="okt"  id="gs-pw-ok"></div>
+          </div>
+          <!-- Group Handle -->
+          <div class="gs-card" id="gs-handle-card" style="display:none">
+            <div class="gs-ct">Guruh Username (@handle)</div>
+            <div style="position:relative">
+              <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--a1);font-family:'DM Mono',monospace;font-size:.9rem;pointer-events:none">@</span>
+              <input class="inp" id="gs-handle" placeholder="guruh_nomi" maxlength="24" style="padding-left:30px"/>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button class="btn sm gray" onclick="checkGrpHandle()">Tekshirish</button>
+              <button class="btn sm" onclick="saveGrpHandle()">Saqlash</button>
+            </div>
+            <div class="errt" id="gs-handle-e"></div>
+            <div class="okt"  id="gs-handle-ok"></div>
+          </div>
+          <!-- Danger zone -->
+          <div class="gs-card" id="gs-danger-card" style="display:none;border:1px solid rgba(224,53,53,.3)">
+            <div class="gs-ct" style="color:#e03535">⚠️ Xavfli zona</div>
+            <p style="font-size:.72rem;color:var(--td);font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.8">Bu amalni ortga qaytarib bo'lmaydi. Guruh va barcha xabarlar butunlay o'chadi.</p>
+            <button class="btn danger" onclick="confirmDeleteGroup()">🗑 Guruhni O'chirish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT SETTINGS -->
+      <div id="acc-set">
+        <div class="gs-hdr">
+          <button class="bk" onclick="closeAccSet()">⬅ Orqaga</button>
+          <span class="gs-ttl">Akkaunt Sozlamalari</span>
+        </div>
+        <div class="gs-body">
+          <div class="gs-card">
+            <div class="gs-ct">Profil rasmi</div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+              <div id="acc-ava-preview" onclick="$i('ava-inp').click()" style="cursor:pointer;position:relative;flex-shrink:0">
+                <div style="position:absolute;bottom:0;right:0;background:var(--a1);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;z-index:1">✏</div>
+              </div>
+              <div style="font-size:.72rem;color:var(--td);font-family:'DM Mono',monospace;line-height:1.8">Rasm yuklash uchun bosing<br>JPG, PNG, WEBP, GIF (max 5MB)</div>
+            </div>
+            <input type="file" id="ava-inp" accept="image/*" style="display:none" onchange="uploadAvatar(this)"/>
+            <div class="okt" id="ava-ok"></div>
+            <div class="errt" id="ava-err"></div>
+          </div>
+          <div class="gs-card">
+            <div class="gs-ct">Username (@handle)</div>
+            <div style="position:relative">
+              <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--a1);font-family:'DM Mono',monospace;font-size:.9rem;pointer-events:none">@</span>
+              <input class="inp" id="acc-handle" placeholder="username" maxlength="24" style="padding-left:30px"/>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button class="btn sm gray" onclick="checkMyHandle()">Tekshirish</button>
+              <button class="btn sm" onclick="saveMyHandle()">Saqlash</button>
+            </div>
+            <div class="errt" id="acc-handle-e"></div>
+            <div class="okt"  id="acc-handle-ok"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div id="admin">
+        <div class="adm-hdr">
+          <button class="bk" onclick="showView('home')">⬅ Orqaga</button>
+          <span class="gs-ttl">⚙ Admin Panel</span>
+        </div>
+        <div class="adm-body">
+          <div class="adm-stat">
+            <div class="adm-s">
+              <div class="adm-sn" id="adm-uc">—</div>
+              <div class="adm-sl">Foydalanuvchilar</div>
+            </div>
+            <div class="adm-s">
+              <div class="adm-sn" id="adm-gc">—</div>
+              <div class="adm-sl">Guruhlar</div>
+            </div>
+          </div>
+          <!-- Maintenance -->
+          <div class="gs-card">
+            <div class="gs-ct">Texnik ishlar rejimi</div>
+            <div class="maint-row">
+              <span class="maint-lbl" id="maint-status-lbl">O'chiq</span>
+              <div class="maint-tog" id="maint-tog" onclick="toggleMaint()"></div>
+            </div>
+            <input class="inp" id="maint-msg-inp" placeholder="Texnik ishlar xabari..." style="margin-bottom:8px"/>
+            <button class="btn sm" onclick="saveMaintMsg()">Xabarni saqlash</button>
+          </div>
+          <!-- Users list -->
+          <div class="adm-sec">
+            <div class="adm-sec-t">👥 Foydalanuvchilar</div>
+            <div id="adm-users"></div>
+          </div>
+          <!-- Groups list -->
+          <div class="adm-sec">
+            <div class="adm-sec-t">💬 Guruhlar</div>
+            <div id="adm-groups"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /col -->
+  </div><!-- /body -->
+</div><!-- /app -->
+
+<!-- SEARCH OVERLAY -->
+<div id="search-ov">
+  <div class="srch-wrap">
+    <div class="srch-top">
+      <input class="inp" id="srch-inp" placeholder="🔍 Guruh yoki foydalanuvchi qidiring..." autocomplete="off" spellcheck="false"/>
+      <button class="srch-close" onclick="closeSearch()">✕</button>
+    </div>
+    <div id="srch-users"></div>
+    <div id="srch-groups"></div>
+    <div class="srch-empty" id="srch-empty" style="display:none">Hech narsa topilmadi 🔍</div>
+  </div>
+</div>
+
+<!-- CREATE GROUP MODAL -->
+<div class="ov" id="m-create">
+  <div class="mbox">
+    <div class="mttl">➕ Yangi Guruh</div>
+    <input class="inp" id="cr-nm" placeholder="Guruh nomi" maxlength="40" autocomplete="off"/>
+    <div class="trow">
+      <button class="tbtn on" id="t-pub" onclick="selType('public')">🌐 Ommaviy</button>
+      <button class="tbtn" id="t-prv" onclick="selType('private')">🔒 Maxfiy</button>
+    </div>
+    <div id="cr-pw-wrap" style="display:none">
+      <input class="inp" id="cr-pw" type="password" placeholder="Parol (min 4 belgi)" maxlength="40"/>
+    </div>
+    <div class="errt" id="cr-err"></div>
+    <div class="mbtns">
+      <button class="btn" style="flex:1;margin-top:0" onclick="createGrp()">Yaratish</button>
+      <button class="bcnl" onclick="closeM('m-create')">Bekor</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOIN GROUP MODAL -->
+<div class="ov" id="m-join">
+  <div class="mbox">
+    <div class="mttl">🚀 Guruhga Qo'shilish</div>
+    <div id="j-nm-lbl" style="font-size:.82rem;color:var(--a1);font-family:'DM Mono',monospace;margin-bottom:10px"></div>
+    <div id="j-pw-wrap" style="display:none">
+      <input class="inp" id="jp-pw" type="password" placeholder="Guruh paroli" maxlength="40"/>
+    </div>
+    <div class="errt" id="j-err"></div>
+    <div class="mbtns">
+      <button class="btn g2" style="flex:1;margin-top:0" onclick="joinGrp()">Qo'shilish</button>
+      <button class="bcnl" onclick="closeM('m-join')">Bekor</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="ov" id="confirm-modal">
+  <div class="mbox" style="max-width:360px">
+    <div class="mttl" id="cm-title">Tasdiqlash</div>
+    <p id="cm-msg" style="font-size:.78rem;color:var(--td);font-family:'DM Mono',monospace;margin-bottom:18px;line-height:1.8"></p>
+    <div class="mbtns">
+      <button class="btn danger" style="flex:1;margin-top:0" id="cm-ok">Tasdiqlash</button>
+      <button class="bcnl" onclick="$i('confirm-modal').classList.remove('on')">Bekor qilish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════════════ */
+const API = 'https://hackfollow111.pythonanywhere.com'
+
+/* ═══════════════════════════════════════════════════
+   GLOBAL STATE
+═══════════════════════════════════════════════════ */
+let me = '', isAdm = false, myAvatar = '', myHandle = ''
+let cur = '', curDM = '', off = 0, dmOff = 0
+let timer = null, verifyCountdown = null
+let gdata = [], unlocked = new Set(), maintOn = false, prevGStr = ''
+let crType = 'public'
+let pendingEmail = '', pendingUsername = '', pendingPassword = ''
+let srchTimer = null, dmDropOpen = false
+
+/* ═══════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════ */
+const $i  = id => document.getElementById(id)
+const esc = s  => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+const shake = el => {
+  if (!el) return
+  el.style.animation = 'none'
+  requestAnimationFrame(() => { el.style.animation = 'shake .38s ease' })
+}
+
+const showOk = (id, msg) => {
+  const el = $i(id)
+  if (!el) return
+  el.textContent = msg
+  setTimeout(() => { if ($i(id)) $i(id).textContent = '' }, 2000)
+}
+
+const post = (url, body) =>
+  fetch(API + url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(r => r.json())
+
+const get = url => fetch(API + url).then(r => r.json())
+
+function autoResize(el) {
+  el.style.height = 'auto'
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px'
+}
+
+/* ═══════════════════════════════════════════════════
+   AVATAR
+═══════════════════════════════════════════════════ */
+const AV_GRADS = [
+  'linear-gradient(135deg,#7c6dfa,#a855f7)',
+  'linear-gradient(135deg,#fa6d9a,#f43f5e)',
+  'linear-gradient(135deg,#6dfacc,#0ea5e9)',
+  'linear-gradient(135deg,#fac56d,#f97316)',
+  'linear-gradient(135deg,#60a5fa,#818cf8)'
+]
+
+function makeAvatar(username, avatarUrl, size = 36) {
+  if (avatarUrl) {
+    return `<img src="${API}${avatarUrl}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.outerHTML=makeAvatar('${esc(username)}','',${size})" alt="${esc(username)}"/>`
+  }
+  const letter = (username || '?')[0].toUpperCase()
+  const grad   = AV_GRADS[(username || '').charCodeAt(0) % 5]
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${grad};display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.4)}px;font-weight:800;color:#fff;flex-shrink:0;font-family:'Unbounded',sans-serif">${letter}</div>`
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div')
+  t.className = `toast ${type}`
+  t.textContent = msg
+  document.body.appendChild(t)
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 350) }, 2500)
+}
+
+/* ═══════════════════════════════════════════════════
+   CONFIRM MODAL
+═══════════════════════════════════════════════════ */
+function showConfirm(title, msg, onConfirm) {
+  $i('cm-title').textContent = title
+  $i('cm-msg').textContent   = msg
+  $i('cm-ok').onclick = () => {
+    $i('confirm-modal').classList.remove('on')
+    onConfirm()
+  }
+  $i('confirm-modal').classList.add('on')
+}
+
+/* ═══════════════════════════════════════════════════
+   MAINTENANCE
+═══════════════════════════════════════════════════ */
+function showMaint(msg) {
+  $i('maint-msg').textContent = msg || 'Tez orada qaytamiz...'
+  $i('maint').classList.add('on')
+}
+function hideMaint() { $i('maint').classList.remove('on') }
+
+/* ═══════════════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════════════ */
+function toggleTheme() {
+  document.documentElement.classList.toggle('light')
+  localStorage.setItem('mg_theme', document.documentElement.classList.contains('light') ? 'light' : 'dark')
+}
+function applyTheme() {
+  if (localStorage.getItem('mg_theme') === 'light') document.documentElement.classList.add('light')
+}
+applyTheme()
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════ */
+function toggleSB() {
+  $i('sb').classList.toggle('open')
+  $i('sb-ov').classList.toggle('on')
+}
+function closeSBMobile() {
+  if (window.innerWidth <= 680) {
+    $i('sb').classList.remove('open')
+    $i('sb-ov').classList.remove('on')
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   VIEW MANAGEMENT
+═══════════════════════════════════════════════════ */
+function showView(name) {
+  const views = ['home', 'chat', 'admin', 'grp-set', 'acc-set', 'dm-view']
+  const flex  = ['chat', 'dm-view', 'grp-set', 'acc-set', 'admin']
+  views.forEach(v => {
+    const el = $i(v)
+    if (!el) return
+    if (v === name) {
+      el.style.display = flex.includes(v) ? 'flex' : ''
+    } else {
+      el.style.display = 'none'
+    }
+  })
+}
+
+function goBack() {
+  closeDrop(); closeDMDrop()
+  cur = ''; off = 0
+  showView('home')
+}
+
+/* ═══════════════════════════════════════════════════
+   AUTH — TAB SWITCH
+═══════════════════════════════════════════════════ */
+function switchTab(tab) {
+  const isReg = tab === 'reg'
+  $i('tab-li').classList.toggle('on', !isReg)
+  $i('tab-re').classList.toggle('on',  isReg)
+  $i('a-email').style.display = isReg ? '' : 'none'
+  $i('a-btn').textContent = isReg ? "Ro'yxatdan o'tish →" : 'Kirish →'
+  $i('a-p').autocomplete = isReg ? 'new-password' : 'current-password'
+  $i('a-err').textContent = ''
+}
+
+/* ═══════════════════════════════════════════════════
+   AUTH — MAIN ACTION
+═══════════════════════════════════════════════════ */
+async function doAuth() {
+  const btn      = $i('a-btn')
+  const username = $i('a-u').value.trim()
+  const password = $i('a-p').value.trim()
+  const isReg    = $i('tab-re').classList.contains('on')
+
+  $i('a-err').textContent = ''
+
+  if (!username) { $i('a-err').textContent = 'Foydalanuvchi nomi kiriting!'; shake($i('a-u')); return }
+  if (!password) { $i('a-err').textContent = 'Parol kiriting!'; shake($i('a-p')); return }
+
+  btn.disabled = true; btn.textContent = '...'
+
+  try {
+    if (isReg) {
+      const email = $i('a-email').value.trim()
+      if (!email) { $i('a-err').textContent = 'Email kiriting!'; shake($i('a-email')); return }
+      const d = await post('/register', { username, password, email })
+      if (!d.ok) { $i('a-err').textContent = d.error; shake($i('auth-card')); return }
+      if (d.step === 'verify') {
+        pendingEmail    = email
+        pendingUsername = username
+        pendingPassword = password
+        sessionStorage.setItem('mg_pem', email)
+        showVerifyCard(email)
+      }
+    } else {
+      const d = await post('/login', { username, password })
+      if (!d.ok) { $i('a-err').textContent = d.error; shake($i('auth-card')); return }
+      me = d.username; isAdm = d.is_admin
+      myHandle = d.username_handle || ''; myAvatar = d.avatar_url || ''
+      localStorage.setItem('mg_u', username); localStorage.setItem('mg_p', password)
+      startApp()
+    }
+  } catch (e) {
+    $i('a-err').textContent = 'Server bilan bog\'lanib bo\'lmadi!'
+  } finally {
+    btn.disabled = false
+    btn.textContent = $i('tab-re').classList.contains('on') ? "Ro'yxatdan o'tish →" : 'Kirish →'
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   VERIFY CARD
+═══════════════════════════════════════════════════ */
+function showVerifyCard(email) {
+  $i('auth-card').style.display = 'none'
+  const at   = email.indexOf('@')
+  const mask = email.slice(0, Math.min(3, at)) + '****' + email.slice(at)
+  $i('v-email-masked').textContent = mask
+  for (let i = 0; i < 5; i++) {
+    $i('d' + i).value = ''
+    $i('d' + i).className = 'dbox'
+  }
+  $i('v-err').textContent = ''; $i('v-ok').textContent = ''
+  $i('verify-card').style.display = 'block'
+  $i('verify-card').style.animation = 'popIn .35s ease'
+  startVerifyTimer()
+  setTimeout(() => $i('d0').focus(), 100)
+}
+
+/* digit inputs — bulletproof */
+;(function setupDigits() {
+  const _dv = ['', '', '', '', '']
+
+  for (let i = 0; i < 5; i++) {
+    const box = $i('d' + i)
+
+    box.addEventListener('keydown', ev => {
+      if (ev.key === 'Backspace') {
+        ev.preventDefault()
+        if (box.value === '') {
+          _dv[i] = ''
+          if (i > 0) { _dv[i - 1] = ''; $i('d' + (i - 1)).value = ''; $i('d' + (i - 1)).focus() }
+        } else { box.value = ''; _dv[i] = '' }
+      } else if (ev.key === 'ArrowLeft' && i > 0) { ev.preventDefault(); $i('d' + (i - 1)).focus() }
+      else if (ev.key === 'ArrowRight' && i < 4) { ev.preventDefault(); $i('d' + (i + 1)).focus() }
+      else if (ev.key === 'Enter') { ev.preventDefault(); verifyCode() }
+    })
+
+    box.addEventListener('input', () => {
+      const val = box.value.replace(/\D/g, '')
+      if (!val) { box.value = ''; _dv[i] = ''; return }
+      if (val.length > 1) {
+        /* multi-char: distribute (paste via input event on Android) */
+        for (let j = 0; j < 5 && j < val.length; j++) { $i('d' + j).value = val[j]; _dv[j] = val[j] }
+        const nx = Math.min(val.length, 4); $i('d' + nx).focus(); return
+      }
+      box.value = val; _dv[i] = val
+      if (val && i < 4) setTimeout(() => $i('d' + (i + 1)).focus(), 0)
+    })
+
+    box.addEventListener('paste', ev => {
+      ev.preventDefault()
+      const txt = (ev.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '')
+      for (let j = 0; j < 5; j++) { const v = txt[j] || ''; $i('d' + j).value = v; _dv[j] = v }
+      $i('d' + Math.min(txt.length, 4)).focus()
+    })
+
+    box.addEventListener('focus', () => box.select())
+  }
+
+  /* expose _dv for verifyCode */
+  window._digitVals = _dv
+})()
+
+function startVerifyTimer() {
+  clearInterval(verifyCountdown)
+  let secs = 299
+  $i('v-resend').className = 'v-resend disabled'
+  verifyCountdown = setInterval(() => {
+    if (secs <= 0) {
+      clearInterval(verifyCountdown)
+      $i('v-timer').textContent = '⏰ Kod muddati tugadi!'
+      $i('v-timer').style.color = 'var(--a2)'
+      $i('v-resend').className = 'v-resend'
+      return
+    }
+    const m = String(Math.floor(secs / 60)).padStart(2, '0')
+    const s = String(secs % 60).padStart(2, '0')
+    $i('v-timer').textContent = m + ':' + s
+    $i('v-timer').style.color = 'var(--a2)'
+    secs--
+  }, 1000)
+}
+
+async function verifyCode() {
+  /* collect from DOM + _digitVals backup */
+  const digits = [0, 1, 2, 3, 4].map(i => {
+    const dom = $i('d' + i).value.replace(/\D/g, '')
+    return dom || (window._digitVals ? window._digitVals[i] : '')
+  })
+  const code = digits.join('')
+
+  if (code.length !== 5 || digits.some(d => !d)) {
+    $i('v-err').textContent = 'Barcha 5 ta raqamni kiriting!'
+    for (let i = 0; i < 5; i++) if (!digits[i]) { $i('d' + i).classList.add('err'); setTimeout(() => $i('d' + i).classList.remove('err'), 500) }
+    return
+  }
+
+  const email = pendingEmail || sessionStorage.getItem('mg_pem') || ''
+  if (!email) { $i('v-err').textContent = "Email aniqlanmadi. Qaytadan ro'yxatdan o'ting."; return }
+
+  const btn = $i('v-btn'); btn.disabled = true; btn.textContent = '...'
+  $i('v-err').textContent = ''; $i('v-ok').textContent = ''
+
+  try {
+    const d = await post('/verify_email', { email, code })
+    if (!d.ok) {
+      $i('v-err').textContent = d.error || "Noto'g'ri kod!"
+      for (let i = 0; i < 5; i++) { $i('d' + i).classList.add('err') }
+      setTimeout(() => { for (let i = 0; i < 5; i++) $i('d' + i).classList.remove('err') }, 700)
+      return
+    }
+    clearInterval(verifyCountdown)
+    for (let i = 0; i < 5; i++) $i('d' + i).classList.add('ok')
+    $i('v-ok').textContent = '✓ Tasdiqlandi! Kirilmoqda...'
+    me = d.username; isAdm = false; myHandle = ''; myAvatar = ''
+    localStorage.setItem('mg_u', pendingUsername || me)
+    localStorage.setItem('mg_p', pendingPassword)
+    sessionStorage.removeItem('mg_pem')
+    setTimeout(() => startApp(), 500)
+  } catch (e) {
+    $i('v-err').textContent = 'Server bilan bog\'lanib bo\'lmadi!'
+  } finally {
+    btn.disabled = false; btn.textContent = 'Tasdiqlash →'
+  }
+}
+
+async function resendCode() {
+  const lnk = $i('v-resend')
+  if (lnk.classList.contains('disabled')) return
+  const email = pendingEmail || sessionStorage.getItem('mg_pem') || ''
+  if (!email) { $i('v-err').textContent = "Email aniqlanmadi."; return }
+  lnk.textContent = '...'
+  try {
+    const d = await post('/resend_code', { email })
+    if (!d.ok) { $i('v-err').textContent = d.error; lnk.textContent = '↺ Kodni qayta yuborish'; return }
+    showOk('v-ok', '✓ Yangi kod yuborildi!')
+    for (let i = 0; i < 5; i++) { $i('d' + i).value = ''; $i('d' + i).className = 'dbox' }
+    startVerifyTimer()
+    setTimeout(() => $i('d0').focus(), 50)
+  } catch (e) {
+    $i('v-err').textContent = 'Xatolik!'
+  }
+  lnk.textContent = '↺ Kodni qayta yuborish'
+}
+
+/* ═══════════════════════════════════════════════════
+   START APP
+═══════════════════════════════════════════════════ */
+async function startApp() {
+  hideMaint()
+  $i('auth').classList.remove('on')
+  $i('verify-card').style.display = 'none'
+  $i('auth-card').style.display   = ''
+  $i('app').classList.add('on')
+
+  $i('tb-u').textContent = me
+  if (isAdm) {
+    $i('tb-u').classList.add('adm')
+    $i('sb-adm').classList.remove('hidden')
+  } else {
+    $i('tb-u').classList.remove('adm')
+    $i('sb-adm').classList.add('hidden')
+  }
+
+  /* load user info (handle + avatar) */
+  if (!isAdm) {
+    try {
+      const d = await get(`/search?q=${encodeURIComponent(me)}&me=__none__`)
+      if (d.ok && d.users) {
+        const u = d.users.find(x => x.username === me)
+        if (u) {
+          if (!myHandle) myHandle = u.username_handle || ''
+          if (!myAvatar) myAvatar = u.avatar_url || ''
+        }
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  updateSidebarProfile()
+  showView('home')
+  await loadGroups()
+  await loadDMConversations()
+  clearInterval(timer)
+  timer = setInterval(bgTick, 2500)
+}
+
+function updateSidebarProfile() {
+  $i('sb-un').textContent  = me
+  $i('sb-hnd').textContent = myHandle || ''
+  $i('sb-ava').innerHTML   = makeAvatar(me, myAvatar, 42)
+  /* topbar user */
+  $i('tb-u').innerHTML = ''
+  if (myAvatar) {
+    const img = document.createElement('img')
+    img.src = API + myAvatar; img.style.cssText = 'width:26px;height:26px;border-radius:50%;object-fit:cover'
+    img.onerror = () => { $i('tb-u').textContent = me }
+    $i('tb-u').appendChild(img)
+  } else {
+    $i('tb-u').textContent = me
+  }
+}
+
+function updateAvatarEverywhere() {
+  updateSidebarProfile()
+  $i('acc-ava-preview').innerHTML = makeAvatar(me, myAvatar, 72)
+}
+
+/* ═══════════════════════════════════════════════════
+   AUTO LOGIN
+═══════════════════════════════════════════════════ */
+async function tryAutoLogin() {
+  const u = localStorage.getItem('mg_u')
+  const p = localStorage.getItem('mg_p')
+  if (!u || !p) { $i('auth').classList.add('on'); return }
+  try {
+    const s = await get('/status')
+    if (s.maintenance) { showMaint(s.message); return }
+    const d = await post('/login', { username: u, password: p })
+    if (!d.ok) { localStorage.clear(); $i('auth').classList.add('on'); return }
+    me = d.username; isAdm = d.is_admin
+    myHandle = d.username_handle || ''; myAvatar = d.avatar_url || ''
+    startApp()
+  } catch (e) {
+    $i('auth').classList.add('on')
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   LOGOUT
+═══════════════════════════════════════════════════ */
+async function doLogout() {
+  clearInterval(timer); timer = null
+  try { await post('/logout', {}) } catch (e) { /* ignore */ }
+  localStorage.removeItem('mg_u'); localStorage.removeItem('mg_p')
+  me = ''; isAdm = false; myAvatar = ''; myHandle = ''; cur = ''; curDM = ''; gdata = []
+  $i('app').classList.remove('on')
+  switchTab('login')
+  $i('a-u').value = ''; $i('a-p').value = ''; $i('a-email').value = ''; $i('a-err').textContent = ''
+  $i('auth').classList.add('on')
+}
+
+/* ═══════════════════════════════════════════════════
+   GROUPS
+═══════════════════════════════════════════════════ */
+async function loadGroups(silent = false) {
+  try {
+    const d = await get('/groups')
+    if (!d.ok) return
+    gdata = d.groups
+
+    const str = JSON.stringify(gdata)
+    if (str === prevGStr && silent) return
+    prevGStr = str
+
+    renderHome()
+  } catch (e) { /* ignore */ }
+}
+
+function renderHome() {
+  const myGrps  = gdata.filter(g => g.members && g.members.includes(me))
+  const allGrps = gdata.filter(g => !myGrps.includes(g))
+
+  /* My groups */
+  const secMy = $i('sec-my'); const lstMy = $i('lst-my')
+  if (myGrps.length) {
+    lstMy.innerHTML = myGrps.map(g => renderGI(g)).join('')
+    secMy.classList.remove('hidden')
+  } else {
+    lstMy.innerHTML = ''; secMy.classList.add('hidden')
+  }
+
+  /* All groups */
+  const secAll = $i('sec-all'); const lstAll = $i('lst-all')
+  if (allGrps.length) {
+    lstAll.innerHTML = allGrps.map(g => renderGI(g)).join('')
+    secAll.classList.remove('hidden')
+  } else if (!myGrps.length) {
+    lstAll.innerHTML = '<div style="text-align:center;padding:24px;color:var(--td);font-family:\'DM Mono\',monospace;font-size:.75rem">Hali guruh yo\'q. Birinchi bo\'lib yarating! 🚀</div>'
+    secAll.classList.remove('hidden')
+  } else {
+    lstAll.innerHTML = ''; secAll.classList.add('hidden')
+  }
+}
+
+function renderGI(g) {
+  const ic  = g.type === 'private' ? '🔒' : '💬'
+  const mem = g.members ? g.members.length : (g.count || 0)
+  const hdl = g.group_handle ? `<br>${esc(g.group_handle)}` : ''
+  const own = g.owner === me ? ' · <span style="color:var(--a4)">Egasi</span>' : ''
+  return `<div class="gi" onclick="openGrp('${esc(g.name)}')">
+    <div class="gi-ic">${ic}</div>
+    <div style="min-width:0;flex:1">
+      <div class="gi-nm">${esc(g.name)}</div>
+      <div class="gi-meta">${mem} a'zo${hdl}${own}</div>
+    </div>
+    <span class="gi-badge ${g.type === 'private' ? 'prv' : 'pub'}">${g.type === 'private' ? 'Maxfiy' : 'Ochiq'}</span>
+  </div>`
+}
+
+/* ═══════════════════════════════════════════════════
+   OPEN GROUP
+═══════════════════════════════════════════════════ */
+function openGrp(gname) {
+  const g = gdata.find(x => x.name === gname)
+  cur = gname; off = 0
+  $i('c-nm').textContent = gname
+  $i('c-st').textContent = g ? `${g.count || 0} a'zo` : ''
+  closeDrop()
+  showView('chat')
+  closeSBMobile()
+
+  const isMem = g && g.members && g.members.includes(me)
+  const isOwner = g && g.owner === me
+
+  /* leave button visibility: show only if member and NOT owner */
+  $i('d-leave').classList.toggle('hidden', !isMem || isOwner)
+  /* settings button: show only for members */
+  $i('gs-btn').style.display = isMem ? '' : 'none'
+
+  if (!isMem && g && g.type === 'private' && !unlocked.has(gname)) {
+    /* show locked */
+    $i('locked').style.display = 'flex'
+    $i('msgs').style.display   = 'none'
+    $i('jbar').style.display   = 'none'
+    $i('mia').style.display    = 'none'
+    $i('scr-btn').style.display = 'none'
+  } else {
+    $i('locked').style.display  = 'none'
+    $i('msgs').style.display    = ''
+    $i('jbar').style.display    = !isMem && g && g.type === 'private' ? 'flex' : 'none'
+    $i('mia').style.display     = isMem ? '' : 'none'
+    $i('msgs').innerHTML = ''
+    pollMsgs()
+  }
+}
+
+function openGS() {
+  const g = gdata.find(x => x.name === cur)
+  if (!g) return
+  const isOwner = g.owner === me || isAdm
+
+  $i('gs-ttl').textContent     = cur + ' — Sozlamalar'
+  $i('gs-nm').value            = cur
+  $i('gs-pw-card').style.display    = g.type === 'private' ? '' : 'none'
+  $i('gs-handle-card').style.display = isOwner ? '' : 'none'
+  $i('gs-danger-card').style.display = isOwner ? '' : 'none'
+  if (g.group_handle) $i('gs-handle').value = g.group_handle.replace('@', '')
+  else $i('gs-handle').value = ''
+
+  ;[$i('gs-nm-e'),$i('gs-nm-ok'),$i('gs-pw-e'),$i('gs-pw-ok'),$i('gs-handle-e'),$i('gs-handle-ok')].forEach(el => { if (el) el.textContent = '' })
+  showView('grp-set')
+}
+
+function closeGS() { showView('chat') }
+
+async function saveGName() {
+  const nn = $i('gs-nm').value.trim()
+  if (!nn) { $i('gs-nm-e').textContent = 'Bo\'sh bo\'lmaydi!'; return }
+  try {
+    const d = await post('/rename_group', { username: me, old_name: cur, new_name: nn })
+    if (!d.ok) { $i('gs-nm-e').textContent = d.error; shake($i('gs-nm')); return }
+    const old = cur; cur = nn
+    prevGStr = ''
+    showOk('gs-nm-ok', '✓ Nom o\'zgartirildi!')
+    await loadGroups()
+    $i('c-nm').textContent = cur
+  } catch (e) { $i('gs-nm-e').textContent = 'Xatolik!' }
+}
+
+async function saveGPw() {
+  const op = $i('gs-opw').value.trim()
+  const np = $i('gs-npw').value.trim()
+  try {
+    const d = await post('/change_group_password', { username: me, group_name: cur, old_pw: op, new_pw: np })
+    if (!d.ok) { $i('gs-pw-e').textContent = d.error; shake($i('gs-npw')); return }
+    showOk('gs-pw-ok', '✓ Parol yangilandi!')
+    $i('gs-opw').value = ''; $i('gs-npw').value = ''
+  } catch (e) { $i('gs-pw-e').textContent = 'Xatolik!' }
+}
+
+async function checkGrpHandle() {
+  const h = $i('gs-handle').value.trim()
+  if (!h) return
+  try {
+    const d = await get(`/check_group_handle?handle=${encodeURIComponent(h)}&group_name=${encodeURIComponent(cur)}`)
+    $i('gs-handle-ok').textContent = d.available ? '✓ Band emas' : ''
+    $i('gs-handle-e').textContent  = d.available ? '' : '✗ Bu handle band!'
+  } catch (e) { $i('gs-handle-e').textContent = 'Xatolik!' }
+}
+
+async function saveGrpHandle() {
+  const h = $i('gs-handle').value.trim()
+  try {
+    const d = await post('/set_group_handle', { username: me, group_name: cur, handle: h })
+    if (!d.ok) { $i('gs-handle-e').textContent = d.error; shake($i('gs-handle')); return }
+    showOk('gs-handle-ok', '✓ Handle saqlandi: ' + d.handle)
+    prevGStr = ''; await loadGroups()
+  } catch (e) { $i('gs-handle-e').textContent = 'Xatolik!' }
+}
+
+function confirmDeleteGroup() {
+  showConfirm(
+    'Guruhni o\'chirish',
+    `"${cur}" guruhini o'chirmoqchimisiz? Barcha xabarlar ham o'chadi.`,
+    async () => {
+      try {
+        const d = await post('/delete_group', { username: me, group_name: cur })
+        if (!d.ok) { showToast(d.error, 'error'); return }
+        cur = ''; off = 0; prevGStr = ''
+        await loadGroups()
+        showView('home')
+        showToast('Guruh o\'chirildi', 'info')
+      } catch (e) { showToast('Xatolik!', 'error') }
+    }
+  )
+}
+
+/* ═══════════════════════════════════════════════════
+   MESSAGES POLLING
+═══════════════════════════════════════════════════ */
+async function pollMsgs() {
+  if (!cur) return
+  try {
+    const d = await get(`/poll_group?group=${encodeURIComponent(cur)}&since=${off}`)
+    if (!d.ok) return
+    const msgs = $i('msgs')
+    const wasBot = msgs.scrollTop + msgs.clientHeight >= msgs.scrollHeight - 40
+    d.messages.forEach(m => appendMsg(m, d.member_handles || {}))
+    off = d.total
+    if (wasBot) scrollBot()
+    /* update member count */
+    const g = gdata.find(x => x.name === cur)
+    if (g && d.members) { g.members = d.members; $i('c-st').textContent = `${d.members.length} a'zo` }
+  } catch (e) { /* ignore */ }
+}
+
+function appendMsg(m, handles = {}) {
+  const msgs = $i('msgs')
+  if (m.type === 'system') {
+    const el = document.createElement('div')
+    el.className = 'msg sys'
+    el.textContent = m.text
+    msgs.appendChild(el)
+    return
+  }
+  const isMe    = m.username === me
+  const hdl     = handles[m.username] || ''
+  const avHTML  = makeAvatar(m.username, '', 28)
+  const el      = document.createElement('div')
+  el.className  = `msg ${isMe ? 'me' : 'them'}`
+  el.innerHTML  = `
+    <div class="msg-av">${avHTML}</div>
+    <div class="msg-body">
+      <div class="msg-nm">${isMe ? 'Siz' : esc(hdl || m.username)}</div>
+      <div class="msg-txt">${esc(m.text)}</div>
+      <div class="msg-t">${esc(m.time)}</div>
+    </div>`
+  msgs.appendChild(el)
+}
+
+function scrollBot(smooth = false) {
+  const msgs = $i('msgs')
+  msgs.scrollTo({ top: msgs.scrollHeight, behavior: smooth ? 'smooth' : 'instant' })
+}
+
+async function sendMsg() {
+  const txt = $i('mi').value.trim()
+  if (!txt || !cur) return
+  $i('mi').value = ''; autoResize($i('mi'))
+  try {
+    const d = await post('/send_message', { username: me, group_name: cur, text: txt })
+    if (!d.ok) { showToast(d.error, 'error'); return }
+    await pollMsgs(); scrollBot(true)
+  } catch (e) { showToast('Xabar yuborilmadi!', 'error') }
+}
+
+function onMiKey(ev) {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendMsg() }
+}
+
+async function doLeave() {
+  closeDrop()
+  showConfirm('Guruhni tark etish', `"${cur}" guruhini tark etmoqchimisiz?`, async () => {
+    try {
+      const d = await post('/leave_group', { username: me, group_name: cur })
+      if (!d.ok) { showToast(d.error, 'error'); return }
+      unlocked.delete(cur); cur = ''; off = 0; prevGStr = ''
+      await loadGroups(); showView('home')
+      showToast('Guruhdan chiqildi', 'info')
+    } catch (e) { showToast('Xatolik!', 'error') }
+  })
+}
+
+async function doUnlock() {
+  const pw = $i('j-pw').value.trim()
+  if (!pw) return
+  try {
+    const d = await post('/join_group', { username: me, group_name: cur, password: pw })
+    if (!d.ok) { showToast(d.error, 'error'); shake($i('j-pw')); return }
+    unlocked.add(cur)
+    await loadGroups()
+    openGrp(cur)
+  } catch (e) { showToast('Xatolik!', 'error') }
+}
+
+function openJoin(gname) {
+  const g = gdata.find(x => x.name === gname)
+  if (!g) return
+  $i('j-nm-lbl').textContent = gname
+  $i('j-pw-wrap').style.display = g.type === 'private' ? '' : 'none'
+  $i('jp-pw').value = ''; $i('j-err').textContent = ''
+  $i('m-join').classList.add('on')
+  window._joinTarget = gname
+}
+
+async function joinGrp() {
+  const gname = window._joinTarget || cur
+  const pw    = $i('jp-pw').value.trim()
+  try {
+    const d = await post('/join_group', { username: me, group_name: gname, password: pw })
+    if (!d.ok) { $i('j-err').textContent = d.error; shake($i('jp-pw')); return }
+    closeM('m-join'); prevGStr = ''
+    await loadGroups(); openGrp(gname)
+  } catch (e) { $i('j-err').textContent = 'Xatolik!' }
+}
+
+/* ═══════════════════════════════════════════════════
+   DM
+═══════════════════════════════════════════════════ */
+async function loadDMConversations() {
+  if (!me) return
+  try {
+    const d = await get(`/dm_conversations?username=${encodeURIComponent(me)}`)
+    if (!d.ok) return
+    const lst    = $i('lst-dm')
+    const secDm  = $i('sec-dm')
+    if (!d.conversations || !d.conversations.length) {
+      lst.innerHTML = ''; secDm.classList.add('hidden'); return
+    }
+    lst.innerHTML = d.conversations.map(c => {
+      const prev = (c.last_message || '').slice(0, 42) + ((c.last_message || '').length > 42 ? '…' : '')
+      const av   = makeAvatar(c.username, c.avatar_url, 44)
+      return `<div class="dmc" onclick="openDM('${esc(c.username)}','${esc(c.username_handle||'')}','${esc(c.avatar_url||'')}')">
+        ${av}
+        <div class="dmc-info">
+          <div class="dmc-nm">${esc(c.username)}</div>
+          ${c.username_handle ? `<div class="dmc-hnd">${esc(c.username_handle)}</div>` : ''}
+          <div class="dmc-prev">${esc(prev)}</div>
+        </div>
+        <div class="dmc-time">${esc(c.last_time || '')}</div>
+      </div>`
+    }).join('')
+    secDm.classList.remove('hidden')
+  } catch (e) { /* ignore */ }
+}
+
+function openDM(username, handle, avatar) {
+  curDM  = username; dmOff = 0
+  $i('dm-nm').textContent = username
+  $i('dm-st').textContent = handle || ''
+  $i('dm-ava').innerHTML  = makeAvatar(username, avatar || '', 38)
+  $i('dm-msgs').innerHTML = ''
+  $i('dm-blocked').style.display = 'none'
+  $i('dm-mia').style.display     = ''
+  showView('dm-view')
+  closeSBMobile()
+  pollDM()
+}
+
+function closeDM() {
+  curDM = ''; dmOff = 0; showView('home')
+}
+
+async function pollDM() {
+  if (!curDM) return
+  try {
+    const d = await get(`/poll_dm?user=${encodeURIComponent(me)}&other=${encodeURIComponent(curDM)}&since=${dmOff}`)
+    if (!d.ok) return
+    if (d.blocked) {
+      $i('dm-blocked').style.display = 'block'
+      $i('dm-mia').style.display     = 'none'
+      return
+    }
+    const msgs   = $i('dm-msgs')
+    const wasBot = msgs.scrollTop + msgs.clientHeight >= msgs.scrollHeight - 40
+    d.messages.forEach(m => addDMMsg(m))
+    dmOff = d.total
+    if (wasBot) { msgs.scrollTo({ top: msgs.scrollHeight, behavior: 'smooth' }) }
+  } catch (e) { /* ignore */ }
+}
+
+function addDMMsg(m) {
+  const isMe = m.from_user === me
+  const el   = document.createElement('div')
+  el.className = `msg ${isMe ? 'me' : 'them'}`
+  const avHTML = isMe ? makeAvatar(me, myAvatar, 28) : makeAvatar(curDM, '', 28)
+  el.innerHTML = `
+    <div class="msg-av">${avHTML}</div>
+    <div class="msg-body">
+      <div class="msg-nm">${isMe ? 'Siz' : esc(m.from_user)}</div>
+      <div class="msg-txt">${esc(m.text)}</div>
+      <div class="msg-t">${esc(m.time)}</div>
+    </div>`
+  $i('dm-msgs').appendChild(el)
+}
+
+async function sendDM() {
+  const txt = $i('dm-mi').value.trim()
+  if (!txt || !curDM) return
+  $i('dm-mi').value = ''; autoResize($i('dm-mi'))
+  try {
+    const d = await post('/send_dm', { from_user: me, to_user: curDM, text: txt })
+    if (!d.ok) { showToast(d.error, 'error'); return }
+    await pollDM()
+  } catch (e) { showToast('Xabar yuborilmadi!', 'error') }
+}
+
+function onDMMiKey(ev) {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendDM() }
+}
+
+function deleteDMConv() {
+  closeDMDrop()
+  showConfirm(
+    'Chatni o\'chirish',
+    'Bu chatdagi barcha xabarlar o\'chadi. Davom etasizmi?',
+    async () => {
+      try {
+        await post('/delete_dm_conversation', { username: me, other_user: curDM })
+        curDM = ''; showView('home'); await loadDMConversations()
+        showToast('Chat o\'chirildi', 'info')
+      } catch (e) { showToast('Xatolik!', 'error') }
+    }
+  )
+}
+
+function blockUser() {
+  const target = curDM
+  closeDMDrop()
+  showConfirm(
+    'Bloklash',
+    `"${target}" foydalanuvchisini bloklamoqchimisiz?`,
+    async () => {
+      try {
+        await post('/block_user', { username: me, target })
+        curDM = ''; showView('home'); await loadDMConversations()
+        showToast('Foydalanuvchi bloklandi', 'info')
+      } catch (e) { showToast('Xatolik!', 'error') }
+    }
+  )
+}
+
+/* ═══════════════════════════════════════════════════
+   CREATE / MODAL
+═══════════════════════════════════════════════════ */
+function openCreate() {
+  crType = 'public'
+  $i('t-pub').classList.add('on'); $i('t-prv').classList.remove('on')
+  $i('cr-pw-wrap').style.display = 'none'
+  $i('cr-nm').value = ''; $i('cr-pw').value = ''; $i('cr-err').textContent = ''
+  $i('m-create').classList.add('on')
+  setTimeout(() => $i('cr-nm').focus(), 100)
+}
+
+function selType(t) {
+  crType = t
+  $i('t-pub').classList.toggle('on', t === 'public')
+  $i('t-prv').classList.toggle('on', t === 'private')
+  $i('cr-pw-wrap').style.display = t === 'private' ? '' : 'none'
+}
+
+async function createGrp() {
+  const nm = $i('cr-nm').value.trim()
+  const pw = $i('cr-pw').value.trim()
+  $i('cr-err').textContent = ''
+  if (!nm) { $i('cr-err').textContent = 'Guruh nomi kiriting!'; shake($i('cr-nm')); return }
+  try {
+    const d = await post('/create_group', { username: me, group_name: nm, type: crType, password: pw })
+    if (!d.ok) { $i('cr-err').textContent = d.error; shake($i('cr-nm')); return }
+    closeM('m-create'); prevGStr = ''
+    await loadGroups(); openGrp(nm)
+    showToast('Guruh yaratildi! 🎉', 'success')
+  } catch (e) { $i('cr-err').textContent = 'Xatolik!' }
+}
+
+function closeM(id) { $i(id).classList.remove('on') }
+
+/* ═══════════════════════════════════════════════════
+   DROPDOWN
+═══════════════════════════════════════════════════ */
+function toggleDrop(e) {
+  e.stopPropagation()
+  $i('drop').classList.toggle('on')
+}
+function closeDrop() { $i('drop').classList.remove('on') }
+function toggleDMDrop(e) {
+  e.stopPropagation()
+  $i('dm-drop').classList.toggle('on')
+}
+function closeDMDrop() { $i('dm-drop').classList.remove('on') }
+
+document.addEventListener('click', () => { closeDrop(); closeDMDrop() })
+
+/* ═══════════════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════════════ */
+function openSearch() {
+  $i('search-ov').classList.add('on')
+  setTimeout(() => $i('srch-inp').focus(), 100)
+}
+function closeSearch() {
+  $i('search-ov').classList.remove('on')
+  $i('srch-inp').value = ''
+  clearSearchResults()
+}
+function clearSearchResults() {
+  $i('srch-users').innerHTML = ''; $i('srch-groups').innerHTML = ''
+  $i('srch-empty').style.display = 'none'
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeSearch(); closeM('m-create'); closeM('m-join'); closeM('confirm-modal') }
+})
+
+$i('srch-inp').addEventListener('input', function () {
+  clearTimeout(srchTimer)
+  srchTimer = setTimeout(() => doSearch(this.value.trim()), 350)
+})
+
+async function doSearch(q) {
+  clearSearchResults()
+  if (!q) return
+  try {
+    const d = await get(`/search?q=${encodeURIComponent(q)}&me=${encodeURIComponent(me)}`)
+    if (!d.ok) return
+    let hasResult = false
+
+    if (d.users && d.users.length) {
+      hasResult = true
+      $i('srch-users').innerHTML = `<div class="srch-sec">👤 Foydalanuvchilar</div>` +
+        d.users.map(u => `<div class="srch-item" onclick="closeSearch();openDM('${esc(u.username)}','${esc(u.username_handle||'')}','${esc(u.avatar_url||'')}')">
+          ${makeAvatar(u.username, u.avatar_url, 38)}
+          <div class="srch-item-info">
+            <div class="srch-item-nm">${esc(u.username)}</div>
+            <div class="srch-item-sub">${esc(u.username_handle || 'Handle yo\'q')}</div>
+          </div>
+        </div>`).join('')
+    }
+
+    if (d.groups && d.groups.length) {
+      hasResult = true
+      $i('srch-groups').innerHTML = `<div class="srch-sec">💬 Guruhlar</div>` +
+        d.groups.map(g => {
+          const ic = g.type === 'private' ? '🔒' : '💬'
+          return `<div class="srch-item" onclick="closeSearch();handleSrchGrp('${esc(g.name)}')">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;border:1px solid var(--br)">${ic}</div>
+            <div class="srch-item-info">
+              <div class="srch-item-nm">${esc(g.name)}</div>
+              <div class="srch-item-sub">${g.count || 0} a'zo · ${esc(g.group_handle || g.type)}</div>
+            </div>
+          </div>`
+        }).join('')
+    }
+
+    if (!hasResult) $i('srch-empty').style.display = 'block'
+  } catch (e) { /* ignore */ }
+}
+
+async function handleSrchGrp(gname) {
+  let g = gdata.find(x => x.name === gname)
+  if (!g) { await loadGroups(); g = gdata.find(x => x.name === gname) }
+  if (!g) return
+  const isMem = g.members && g.members.includes(me)
+  if (isMem) { openGrp(gname) }
+  else { openJoin(gname) }
+}
+
+/* ═══════════════════════════════════════════════════
+   ACCOUNT SETTINGS
+═══════════════════════════════════════════════════ */
+function openAccSet() {
+  $i('acc-handle').value  = myHandle.replace('@', '')
+  $i('acc-ava-preview').innerHTML = makeAvatar(me, myAvatar, 72)
+  $i('ava-ok').textContent = ''; $i('ava-err').textContent = ''
+  $i('acc-handle-e').textContent = ''; $i('acc-handle-ok').textContent = ''
+  showView('acc-set')
+  closeSBMobile()
+}
+
+function closeAccSet() { showView('home') }
+
+async function uploadAvatar(inp) {
+  if (!inp.files || !inp.files[0]) return
+  const fd = new FormData()
+  fd.append('username', me)
+  fd.append('file', inp.files[0])
+  inp.value = ''
+  $i('ava-err').textContent = ''; $i('ava-ok').textContent = 'Yuklanmoqda...'
+  try {
+    const r = await fetch(API + '/upload_avatar', { method: 'POST', body: fd })
+    const d = await r.json()
+    if (!d.ok) { $i('ava-err').textContent = d.error; $i('ava-ok').textContent = ''; return }
+    myAvatar = d.avatar_url
+    updateAvatarEverywhere()
+    showOk('ava-ok', '✓ Rasm yangilandi!')
+    showToast('Profil rasmi yangilandi!', 'success')
+  } catch (e) { $i('ava-err').textContent = 'Xatolik!'; $i('ava-ok').textContent = '' }
+}
+
+async function checkMyHandle() {
+  const h = $i('acc-handle').value.trim()
+  if (!h) return
+  try {
+    const d = await get(`/check_handle?handle=${encodeURIComponent(h)}&username=${encodeURIComponent(me)}`)
+    $i('acc-handle-ok').textContent = d.available ? '✓ Band emas' : ''
+    $i('acc-handle-e').textContent  = d.available ? '' : '✗ Bu handle band!'
+  } catch (e) { $i('acc-handle-e').textContent = 'Xatolik!' }
+}
+
+async function saveMyHandle() {
+  const h = $i('acc-handle').value.trim()
+  if (!h) { $i('acc-handle-e').textContent = 'Handle kiriting!'; return }
+  try {
+    const d = await post('/set_handle', { username: me, handle: h })
+    if (!d.ok) { $i('acc-handle-e').textContent = d.error; shake($i('acc-handle')); return }
+    myHandle = d.handle
+    $i('sb-hnd').textContent = myHandle
+    showOk('acc-handle-ok', '✓ Handle saqlandi!')
+    showToast('Handle saqlandi!', 'success')
+  } catch (e) { $i('acc-handle-e').textContent = 'Xatolik!' }
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════════════════ */
+async function showAdminPanel() {
+  showView('admin')
+  await loadAdminStats()
+}
+
+async function loadAdminStats() {
+  try {
+    const d = await get(`/admin/stats?username=${ADMIN_USER_CONST}`)
+    if (!d.ok) return
+    $i('adm-uc').textContent = d.users
+    $i('adm-gc').textContent = d.groups
+
+    /* users list */
+    $i('adm-users').innerHTML = (d.user_list || []).map(u =>
+      `<div class="adm-item">
+        <div class="adm-item-info">
+          <div class="adm-item-nm">${esc(u.username)}</div>
+          <div class="adm-item-sub">${esc(u.email || '')} ${u.username_handle ? '· ' + esc(u.username_handle) : ''}</div>
+        </div>
+        <button class="adm-del" onclick="adminDelUser('${esc(u.username)}')">O'chirish</button>
+      </div>`
+    ).join('')
+
+    /* groups list */
+    $i('adm-groups').innerHTML = (d.group_list || []).map(g =>
+      `<div class="adm-item">
+        <div class="adm-item-info">
+          <div class="adm-item-nm">${esc(g.name)}</div>
+          <div class="adm-item-sub">${esc(g.owner)} · ${g.members} a'zo · ${g.type}</div>
+        </div>
+        <button class="adm-del" onclick="adminDelGrp('${esc(g.name)}')">O'chirish</button>
+      </div>`
+    ).join('')
+
+    /* maintenance */
+    const mOn = cfg_get_local('maintenance') === '1'
+    $i('maint-tog').classList.toggle('on', mOn)
+    $i('maint-status-lbl').textContent = mOn ? '🔴 Yoqiq' : '🟢 O\'chiq'
+    const msg = cfg_get_local('maint_msg')
+    if (msg) $i('maint-msg-inp').value = msg
+  } catch (e) { /* ignore */ }
+}
+
+/* local admin state (loaded from /status) */
+let _maintState = '0', _maintMsg = 'Sayt yangilanmoqda...'
+function cfg_get_local(key) { return key === 'maintenance' ? _maintState : _maintMsg }
+
+const ADMIN_USER_CONST = 'lord'
+
+function adminDelUser(target) {
+  showConfirm('Foydalanuvchini o\'chirish', `"${target}" foydalanuvchisini o'chirmoqchimisiz?`, async () => {
+    try {
+      const d = await post('/admin/delete_user', { username: me, target })
+      if (!d.ok) { showToast(d.error, 'error'); return }
+      showToast(`"${target}" o'chirildi`, 'info')
+      prevGStr = ''; await loadGroups(); await loadAdminStats()
+    } catch (e) { showToast('Xatolik!', 'error') }
+  })
+}
+
+function adminDelGrp(gname) {
+  showConfirm('Guruhni o\'chirish', `"${gname}" guruhini o'chirmoqchimisiz?`, async () => {
+    try {
+      const d = await post('/admin/delete_group', { username: me, group_name: gname })
+      if (!d.ok) { showToast(d.error, 'error'); return }
+      showToast(`"${gname}" o'chirildi`, 'info')
+      prevGStr = ''; await loadGroups(); await loadAdminStats()
+    } catch (e) { showToast('Xatolik!', 'error') }
+  })
+}
+
+async function toggleMaint() {
+  _maintState = _maintState === '1' ? '0' : '1'
+  const active = _maintState === '1'
+  try {
+    await post('/admin/set_maintenance', { username: me, active, message: $i('maint-msg-inp').value.trim() || _maintMsg })
+    $i('maint-tog').classList.toggle('on', active)
+    $i('maint-status-lbl').textContent = active ? '🔴 Yoqiq' : '🟢 O\'chiq'
+    showToast(active ? 'Texnik ishlar yoqildi' : 'Texnik ishlar o\'chirildi', 'info')
+  } catch (e) { showToast('Xatolik!', 'error') }
+}
+
+async function saveMaintMsg() {
+  _maintMsg = $i('maint-msg-inp').value.trim() || 'Sayt yangilanmoqda...'
+  try {
+    await post('/admin/set_maintenance', { username: me, active: _maintState === '1', message: _maintMsg })
+    showToast('Xabar saqlandi', 'success')
+  } catch (e) { showToast('Xatolik!', 'error') }
+}
+
+/* ═══════════════════════════════════════════════════
+   BG TICK (POLLING)
+═══════════════════════════════════════════════════ */
+async function bgTick() {
+  await loadGroups(true)
+  if (cur)   await pollMsgs()
+  if (curDM) await pollDM()
+  await loadDMConversations()
+  if (!isAdm) {
+    try {
+      const s = await get('/status')
+      if (s.maintenance) {
+        clearInterval(timer); timer = null
+        $i('app').classList.remove('on')
+        showMaint(s.message)
+      }
+      _maintState = s.maintenance ? '1' : '0'
+      _maintMsg   = s.message || 'Sayt yangilanmoqda...'
+    } catch (e) { /* ignore */ }
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   CANVAS PARTICLES
+═══════════════════════════════════════════════════ */
+;(function initCanvas() {
+  const cv  = $i('cv')
+  const ctx = cv.getContext('2d')
+  let pts   = []
+
+  function resize() {
+    cv.width  = window.innerWidth
+    cv.height = window.innerHeight
+  }
+  resize()
+  window.addEventListener('resize', resize)
+
+  function mkPt() {
+    return {
+      x: Math.random() * cv.width,
+      y: Math.random() * cv.height,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      a: Math.random()
+    }
+  }
+
+  for (let i = 0; i < 90; i++) pts.push(mkPt())
+
+  const COLORS = ['#7c6dfa', '#fa6d9a', '#6dfacc', '#fac56d']
+
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height)
+    pts.forEach(p => {
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+      ctx.fillStyle = COLORS[Math.floor(Math.random() * COLORS.length)]
+      ctx.globalAlpha = p.a * 0.55
+      ctx.fill()
+      p.x += p.vx; p.y += p.vy
+      if (p.x < -2) p.x = cv.width + 2
+      if (p.x > cv.width + 2) p.x = -2
+      if (p.y < -2) p.y = cv.height + 2
+      if (p.y > cv.height + 2) p.y = -2
+    })
+    ctx.globalAlpha = 1
+    requestAnimationFrame(draw)
+  }
+  draw()
+})()
+
+/* ═══════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  tryAutoLogin()
+})
+</script>
+</body>
+</html>
